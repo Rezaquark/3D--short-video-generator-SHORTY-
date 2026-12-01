@@ -1,0 +1,1183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0d13">
+  <title>Shorts Studio — Make something people remember</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M7 5.8a1 1 0 0 1 1.5-.86l10 5.78a1.47 1.47 0 0 1 0 2.56l-10 5.78A1 1 0 0 1 7 18.2V5.8Z" fill="currentColor"/></svg>
+        </div>
+        Shorts Studio <span> / Creator workspace</span>
+      </div>
+      <div class="top-right">
+        <div class="local-tag"><span class="dot"></span> Runs on your computer</div>
+        <a class="top-button settings-link" href="/settings">API &amp; Tools</a>
+      </div>
+    </header>
+
+    <main class="layout">
+      <div class="breadcrumb">WORKSPACE&nbsp;&nbsp; / &nbsp;&nbsp;<b>NEW SHORT</b></div>
+      <div class="heading-row">
+        <div>
+          <h1>Make something people remember.</h1>
+          <p class="subtitle">Write a script or rank funny moments, preview your Short, then make the video.</p>
+        </div>
+        <div class="project-chip">✦ &nbsp; Untitled project</div>
+      </div>
+      <div class="stepper" aria-label="Creation steps">
+        <div class="step active" id="step1"><span class="step-num">1</span> Idea</div>
+        <span class="step-line"></span>
+        <button type="button" class="step" id="step2" aria-label="Go to your script and storyboard" aria-controls="topic"><span class="step-num">2</span> Script</button>
+        <span class="step-line"></span>
+        <button type="button" class="step" id="step3" aria-label="Go to video rendering and export" aria-controls="exportSection"><span class="step-num">3</span> Video</button>
+      </div>
+
+      <section class="panel workflow-options" aria-labelledby="workflowHeading">
+        <div class="panel-title"><div><span class="section-kicker">STEP 1 · START HERE</span><h2 id="workflowHeading">What kind of Short are you making?</h2></div><span class="eyebrow">LOCAL-FIRST</span></div>
+        <div class="mode-choice">
+          <label class="field-label" for="workflowMode">Choose a video type</label>
+          <select id="workflowMode"><option value="explainer">Explain an idea with 3D visuals</option><option value="ranking">Rank funny moments from a video</option></select>
+          <small class="option-note">You can change this later. The next step will ask for your topic or source video.</small>
+        </div>
+        <div class="field ranking-source-field" id="rankingSourceField" hidden>
+          <label class="field-label" for="sourceVideo">Choose the video to review</label>
+          <input class="workflow-input" id="sourceVideo" type="file" accept="video/*">
+          <small class="option-note">Choose a video you own or have permission to use. It stays on this computer.</small>
+          <div class="progress-note" id="sourceStatus">Choose a local source video.</div>
+          <label class="check-row"><input id="rightsConfirmed" type="checkbox"> I have permission to use this video</label>
+          <label class="field-label" for="momentNotes">Optional: add moment times</label>
+          <textarea id="momentNotes" rows="3" placeholder="One moment per line, e.g. 00:12-00:19 | unexpected reaction"></textarea>
+        </div>
+        <details class="advanced-options" id="extraWorkflowSettings">
+          <summary><span>More choices</span><small>Script writer, voice, visuals, captions</small></summary>
+          <div class="workflow-grid">
+            <div class="field"><label class="field-label" for="scriptEngine">Who writes the script?</label>
+              <select id="scriptEngine"><option value="local">Simple built-in writer · free</option><option value="ollama" selected>Ollama on this computer · free</option><option value="gemini">Google Gemini API</option><option value="openai">OpenAI API</option></select><input id="ollamaModel" type="text" value="qwen3:4b" placeholder="Ollama model name" aria-label="Ollama model name" hidden></div>
+            <div class="field"><label class="field-label" for="voiceMode">Narration voice</label>
+              <select id="voiceMode"><option value="none">No spoken voice</option><option value="recording">Use my recorded voice</option><option value="local-tts">Use a computer-generated voice</option></select>
+              <input class="workflow-input" id="voiceFile" type="file" accept="audio/*" aria-label="Choose recorded or locally generated voice audio" hidden>
+              <div class="progress-note" id="voiceStatus">Voiceover is off. Storyboard text is not spoken until you add audio.</div>
+              <button type="button" class="quiet-button" id="generateLocalNarration">Create voice audio on this computer</button>
+              <audio id="voicePreview" controls hidden></audio>
+              <small class="option-note">You can record your own voice or use Windows Speech, Piper, or eSpeak.</small></div>
+            <div class="field"><label class="field-label" for="visualMode">How should visuals be made?</label>
+              <select id="visualMode"><option value="preview">Simple animated preview</option><option value="blender" selected>Blender 3D video</option><option value="stock">Search stock footage</option><option value="comfy">ComfyUI local AI</option></select>
+              <small class="option-note" id="visualModeNote">Choose a path; its controls appear in the video step.</small></div>
+            <div class="field" id="comfyControls" hidden>
+              <label class="field-label" for="comfyProfile">ComfyUI memory use</label>
+              <select id="comfyProfile" aria-label="ComfyUI VRAM profile"><option value="low">Low VRAM · GTX 1050 Ti</option><option value="workflow">Use workflow settings</option></select>
+              <small class="option-note">Uses smaller image sizes and fewer steps where the workflow allows.</small>
+              <button type="button" class="quiet-button full-button" id="comfyGenerate">Generate with ComfyUI</button>
+              <div class="progress-note" id="comfyStatus"></div><div id="comfyResult"></div>
+            </div>
+            <div class="field"><label class="field-label" for="captionMode">Preview text</label>
+              <select id="captionMode"><option value="scene">Show narration captions</option><option value="off">Hide captions</option></select>
+              <small class="option-note">You can review captions in the storyboard before export.</small></div>
+          </div>
+        </details>
+      </section>
+
+      <section class="scenes-section">
+        <div class="section-heading">
+          <div><span class="section-kicker">STEP 2 · REVIEW</span><h2>Create and review your script</h2></div>
+          <span id="sceneCount">4 scenes · starter storyboard</span>
+        </div>
+        <section class="workspace">
+        <div class="panel brief-panel">
+          <div class="panel-title">
+            <h2>Describe your video</h2>
+            <span class="eyebrow">STEP 2</span>
+          </div>
+          <div class="field">
+            <label class="field-label" for="topic">What is the video about?</label>
+            <textarea id="topic" placeholder="Example: Why do we dream? Explain it simply and make it fun."></textarea>
+          </div>
+          <div class="field master-prompt-field">
+            <label class="field-label" for="masterPrompt">Master prompt for your AI story agent</label>
+            <textarea id="masterPrompt" rows="4" maxlength="2400" placeholder="Write in English. Make one clear cause-and-effect story, not a list of facts. Keep the same hero object across shots. For each shot, give narration, camera angle, camera move, animation beat, and one isolated-object image prompt. Avoid unsupported facts and visual actions that cannot be built from one 3D prop."></textarea>
+            <small class="option-note">The local Ollama writer uses this along with the production rules. Leave it blank to use the built-in master prompt.</small>
+          </div>
+          <div class="two-fields">
+            <div class="field">
+              <label class="field-label" for="duration">Length <span class="hint">seconds</span></label>
+              <select id="duration">
+                <option value="20">20 sec · quick hit</option>
+                <option value="30" selected>30 sec · just right</option>
+                <option value="45">45 sec · a little deeper</option>
+                <option value="60">60 sec · full story</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="audience">Made for</label>
+              <select id="audience">
+                <option>Curious minds</option>
+                <option>Young learners</option>
+                <option>Tech enthusiasts</option>
+                <option>Everyone</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label">Visual direction</div>
+            <div class="style-row" id="styleOptions">
+              <button class="style-chip selected" data-style="Photorealistic cinematic CGI, blue perspective-grid studio, extreme macro slow-motion action cinematography">Reference CGI</button>
+            </div>
+          </div>
+          <div class="toggle-row">
+            <span>Keep it friendly &amp; jargon-free</span>
+            <button type="button" class="toggle" id="friendlyToggle" aria-pressed="true" aria-label="Keep it friendly and jargon-free"></button>
+          </div>
+          <button type="button" class="primary full-button" id="scriptButton">
+            <span class="button-content">
+              <svg viewBox="0 0 20 20" fill="none"><path d="m10 1.8 1.95 5.8 5.8 2.4-5.8 2.15L10 18l-2.05-5.85-5.8-2.15 5.8-2.4L10 1.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              Create my storyboard
+            </span>
+          </button>
+          <div class="progress-note" id="scriptStatus" aria-live="polite"></div>
+        </div>
+
+        <div class="panel preview-panel">
+          <div class="preview-head">
+            <h2>Live preview</h2>
+            <div class="preview-tools">
+              <span class="ratio-label">9:16 &nbsp; · &nbsp; 1080 × 1920</span>
+              <button type="button" class="icon-button" id="resetPreview" title="Restart preview">↺</button>
+            </div>
+          </div>
+          <div class="preview-stage">
+            <div class="canvas-wrap">
+              <canvas id="previewCanvas" width="540" height="960" aria-label="Animated cartoon preview"></canvas>
+              <div class="preview-overlay" id="previewOverlay">
+                <button type="button" class="play-button" id="bigPlay" aria-label="Play preview">
+                  <svg viewBox="0 0 24 24"><path d="M8 5.6a1 1 0 0 1 1.5-.86l10 5.78a1.7 1.7 0 0 1 0 2.94l-10 5.78A1 1 0 0 1 8 18.4V5.6Z"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="preview-controls">
+            <div class="control-line">
+              <button class="small-play" id="smallPlay" aria-label="Play or pause">
+                <svg id="smallPlayIcon" viewBox="0 0 20 20"><path d="M6 4.7a.8.8 0 0 1 1.2-.69l9 5.2a.9.9 0 0 1 0 1.56l-9 5.2a.8.8 0 0 1-1.2-.7V4.7Z"/></svg>
+              </button>
+              <div class="scrubber" id="scrubber"><div class="scrubber-fill" id="scrubberFill"></div></div>
+              <span class="time-label" id="timeLabel">0:00 / 0:30</span>
+            </div>
+          </div>
+        </div>
+        </section>
+        <div class="scene-grid" id="sceneGrid"></div>
+      </section>
+
+      <section class="export-section" id="exportSection" aria-labelledby="exportHeading">
+        <div class="section-heading">
+          <div><span class="section-kicker">STEP 3 · FINISH</span><h2 id="exportHeading">Make your video</h2></div>
+          <span>Preview it, then save it to your computer</span>
+        </div>
+        <div class="panel export-panel">
+          <details class="export-more">
+            <summary><span>Other save options</span><small>Download script · record preview · editable project</small></summary>
+            <div class="action-row">
+              <button type="button" class="secondary" id="downloadScript">Download script</button>
+              <button type="button" class="secondary" id="downloadWebm">Record WebM preview</button>
+              <button type="button" class="secondary" id="downloadMp4">Record MP4 preview</button>
+              <button type="button" class="secondary" id="exportButton">Create editable HTML project</button>
+            </div>
+          </details>
+          <div class="blender-controls" id="blenderControls" hidden>
+            <label class="field-label" for="blenderPreset">Video quality</label>
+            <select id="blenderPreset" aria-label="Blender render speed and quality">
+              <option value="fast" selected>Quick preview · smaller file</option>
+              <option value="balanced">Balanced · recommended</option>
+              <option value="final">High quality · takes longer</option>
+            </select>
+            <small class="option-note">Use Quick preview first. Select High quality after reviewing the scenes.</small>
+            <details class="export-settings">
+              <summary><span>Choose 3D models (optional)</span><small>Find a model or get scene suggestions</small></summary>
+              <label class="field-label" for="heroModelPath">Use one model in every scene</label>
+              <input id="heroModelPath" type="text" placeholder="Optional: downloaded GLB/GLTF model path" aria-label="Optional local Blender GLB or GLTF model path">
+              <div class="model-library">
+                <div class="model-library-heading"><strong>Free 3D model library · Poly Haven</strong><span>Free · no API key</span></div>
+                <div class="model-library-search"><input id="modelSearch" type="search" placeholder="Search by name, e.g. axe, phone, planet" aria-label="Search Poly Haven 3D models"><button type="button" class="secondary" id="modelSearchButton">Search</button></div>
+                <button type="button" class="secondary full-button" id="modelAgentButton">Suggest models for my scenes</button>
+                <small class="option-note">Review each suggestion before adding it. Downloaded models stay on this computer.</small>
+                <div class="progress-note" id="modelLibraryStatus" aria-live="polite"></div>
+                <div class="model-picks" id="modelPicks"></div>
+                <div class="asset-results model-results" id="modelResults"></div>
+              </div>
+              <small class="option-note">A scene-specific model replaces the shared model for that scene. Poly Haven downloads are saved in the project library.</small>
+            </details>
+            <details class="export-settings">
+              <summary><span>More video settings</span><small>Channel name · Blender location</small></summary>
+              <label class="field-label" for="blenderBrand">Show your channel name on the video</label>
+              <input id="blenderBrand" type="text" maxlength="28" placeholder="Optional channel name" aria-label="Optional channel name / watermark">
+              <label class="field-label settings-sub-label" for="blenderPath">Blender app location</label>
+              <input id="blenderPath" type="text" value="F:\Apps\Blender\5.3.0\blender-5.3.0-windows-x64\blender.exe" placeholder="Leave as is if Blender opens correctly" aria-label="Path to Blender app">
+            </details>
+            <button type="button" class="primary full-button" id="blenderRenderButton">Render my 3D video</button>
+            <div class="progress-note" id="blenderStatus"></div>
+          </div>
+          <div class="ranking-render" id="rankingRender" hidden>
+            <button type="button" class="primary full-button" id="rankingRenderButton">Make my ranking video</button>
+            <div class="progress-note" id="rankingStatus"></div>
+          </div>
+          <div class="progress-note" id="exportStatus" aria-live="polite"></div>
+          <div class="rendered-output" id="renderedOutput" hidden>
+            <div class="rendered-output-head"><div><h3>Rendered video preview</h3><p id="renderedLabel">Review the MP4 before downloading.</p></div><a class="secondary download-rendered" id="downloadRendered" href="#" download>↓ Download MP4</a></div>
+            <video id="renderedVideo" controls playsinline preload="metadata"></video>
+          </div>
+          <small class="option-note export-hint">After rendering, preview the finished video here before downloading it.</small>
+        </div>
+      </section>
+
+      <details class="optional-media">
+        <summary><span>Optional: find pictures and video clips</span><small>Stock footage and reference images</small></summary>
+      <section class="section-grid">
+        <div class="panel asset-panel">
+          <div class="panel-title"><h2>Find stock footage</h2><span class="eyebrow">FREE LIBRARIES</span></div>
+          <p>Search free video clips from Pexels or Pixabay. API keys are optional until you search.</p>
+          <div class="inline-form">
+            <input id="stockQuery" type="text" placeholder="e.g. ocean, planets, city at night" aria-label="Stock footage search">
+            <select id="stockSource" aria-label="Stock library">
+              <option value="pexels">Pexels</option>
+              <option value="pixabay">Pixabay</option>
+            </select>
+            <button type="button" class="secondary" id="stockButton">Search</button>
+          </div>
+          <div class="asset-results" id="stockResults"></div>
+          <div class="progress-note" id="stockStatus"></div>
+          <p class="footnote"><a href="https://www.pexels.com" target="_blank" rel="noreferrer">Pexels</a> / <a href="https://pixabay.com" target="_blank" rel="noreferrer">Pixabay</a> media and creator credits are linked on each result.</p>
+        </div>
+        <div class="panel asset-panel">
+          <div class="panel-title"><h2>Create a reference image</h2><span class="eyebrow">OPTIONAL</span></div>
+          <p>Optional Gemini reference-image generation. It can require billing; the local Blender and TripoSR steps do not charge per generation.</p>
+          <div class="inline-form">
+            <input id="imagePrompt" type="text" placeholder="Describe a scene or character…" aria-label="Image description">
+            <button type="button" class="quiet-button" id="imageButton">Generate image</button>
+          </div>
+          <div class="asset-results" id="imageResults"></div>
+          <div class="progress-note" id="imageStatus"></div>
+        </div>
+      </section>
+      </details>
+
+      <p class="footnote">Shorts Studio runs locally. Configure AI providers, API keys, and optional tools on the <a href="/settings">API &amp; Tools page</a>.</p>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const $ = (selector) => document.querySelector(selector);
+    const initialScenes = [
+      { headline: "The surprising truth", narration: "Let's make sense of your big idea.", visual: "Introduce the big question", duration: 7, search_query: "" },
+      { headline: "Here's how it works", narration: "First, let's look at the idea that makes it all click.", visual: "Show the core concept", duration: 7, search_query: "" },
+      { headline: "The missing piece", narration: "Now connect it to something you already know.", visual: "Reveal the connection", duration: 8, search_query: "" },
+      { headline: "Put it together", narration: "That's the simple version — now you know.", visual: "End on a clear takeaway", duration: 8, search_query: "" }
+    ];
+    let scenes = initialScenes;
+    let sceneAssetPaths = (() => { try { const value = JSON.parse(saved("shorts-sceneAssetPaths") || "[]"); return Array.isArray(value) ? value : []; } catch { return []; } })();
+    let title = "Your next big idea";
+    let selectedStyle = "Photorealistic cinematic CGI, blue perspective-grid studio, extreme macro slow-motion action cinematography";
+    let playing = false;
+    let elapsed = 0;
+    let lastFrame = 0;
+    let totalDuration = 30;
+    let generatedImage = null;
+    let comfyWorkflow = null;
+    let comfyWorkflowError = "";
+    let toastTimer;
+    let mediaRecorder = null;
+    let ffmpegAvailable = false;
+    let voiceObjectUrl = "";
+    let voiceAudio = null;
+    let voiceContext = null;
+    let voiceSource = null;
+    let voiceDestination = null;
+    let sourceFileName = "";
+    let voiceFileName = "";
+
+    function saved(key) {
+      try { return localStorage.getItem(key) || ""; } catch { return ""; }
+    }
+    function save(key, value) {
+      try { localStorage.setItem(key, value); } catch { showToast("Browser storage is unavailable; this key will not be remembered.", true); }
+    }
+    const comfyServer = () => saved("shorts-comfyServer") || "http://127.0.0.1:8188";
+    const comfyProfile = () => saved("shorts-comfyProfile") || "low";
+    $("#comfyProfile").value = comfyProfile();
+    $("#comfyProfile").addEventListener("change", (event) => save("shorts-comfyProfile", event.target.value));
+    const savedEngine = saved("shorts-scriptEngine");
+    if (["local", "ollama", "gemini", "openai"].includes(savedEngine)) {
+      $("#scriptEngine").value = savedEngine;
+    }
+    $("#ollamaModel").value = saved("shorts-ollamaModel") || "qwen3:4b";
+    $("#ollamaModel").hidden = $("#scriptEngine").value !== "ollama";
+    $("#ollamaModel").addEventListener("change", (event) => save("shorts-ollamaModel", event.target.value.trim()));
+    $("#masterPrompt").value = saved("shorts-masterPrompt");
+    $("#masterPrompt").addEventListener("change", (event) => save("shorts-masterPrompt", event.target.value.trim()));
+    try {
+      const workflow = saved("shorts-comfyWorkflow");
+      comfyWorkflow = workflow ? JSON.parse(workflow) : null;
+    } catch (error) {
+      comfyWorkflowError = "Saved ComfyUI workflow is not valid JSON. Reload it in API & Tools settings.";
+    }
+
+    function showToast(message, isError = false, link = "") {
+      const toast = $("#toast");
+      toast.innerHTML = "";
+      toast.append(document.createTextNode(message + (link ? " " : "")));
+      if (link) {
+        const anchor = document.createElement("a");
+        anchor.href = link;
+        anchor.textContent = "Open file";
+        anchor.target = "_blank";
+        anchor.rel = "noreferrer";
+        toast.append(anchor);
+      }
+      toast.classList.toggle("error", isError);
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 6500);
+    }
+
+    function showRenderedVideo(url, label) {
+      if (!url) return;
+      const video = $("#renderedVideo");
+      video.src = url;
+      video.load();
+      $("#renderedLabel").textContent = label || "Review the rendered video before publishing.";
+      $("#downloadRendered").href = url;
+      $("#renderedOutput").hidden = false;
+      $("#renderedOutput").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    async function api(path, body) {
+      const response = await fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || `Request failed (${response.status}).`);
+      return data;
+    }
+
+    function setBusy(button, busy, label) {
+      button.disabled = busy;
+      if (busy) {
+        button.dataset.original = button.innerHTML;
+        button.innerHTML = `<span class="button-content"><span class="spinner"></span>${label}</span>`;
+      } else if (button.dataset.original) {
+        button.innerHTML = button.dataset.original;
+      }
+    }
+
+    function updateDuration() {
+      totalDuration = Number($("#duration").value) || 30;
+      $("#timeLabel").textContent = `${formatTime(elapsed)} / ${formatTime(totalDuration)}`;
+      renderFrame(elapsed);
+    }
+    function formatTime(value) {
+      const seconds = Math.floor(value);
+      return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+    }
+    function currentScene(time) {
+      if (!scenes.length) return 0;
+      const length = scenes.reduce((sum, item) => sum + Number(item.duration || 1), 0);
+      let marker = (time / Math.max(1, totalDuration)) * length;
+      for (let i = 0; i < scenes.length; i++) {
+        marker -= Number(scenes[i].duration || 1);
+        if (marker < 0) return i;
+      }
+      return scenes.length - 1;
+    }
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+    }
+    function drawWrapped(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let line = "";
+      for (const word of words) {
+        const next = line ? line + " " + word : word;
+        if (ctx.measureText(next).width > maxWidth && line) {
+          lines.push(line);
+          line = word;
+        } else line = next;
+      }
+      if (line) lines.push(line);
+      lines.slice(0, maxLines).forEach((part, index) => ctx.fillText(part, x, y + index * lineHeight));
+    }
+    function renderFrame(time) {
+      const canvas = $("#previewCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      const sceneIndex = currentScene(time);
+      const scene = scenes[sceneIndex] || initialScenes[0];
+      const hueSets = [[258, 230], [190, 225], [295, 243], [158, 214]];
+      const hues = hueSets[sceneIndex % hueSets.length];
+      const progress = (time % 3.2) / 3.2;
+      const bounce = Math.sin(progress * Math.PI * 2) * 9;
+      const bg = ctx.createLinearGradient(0, 0, w * .8, h);
+      bg.addColorStop(0, `hsl(${hues[0]} 45% 16%)`);
+      bg.addColorStop(.58, `hsl(${hues[1]} 45% 12%)`);
+      bg.addColorStop(1, "#10111d");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+      if (generatedImage && generatedImage.complete) {
+        ctx.save();
+        ctx.globalAlpha = .32;
+        const scale = Math.max(w / generatedImage.width, h / generatedImage.height) * 1.06;
+        const iw = generatedImage.width * scale, ih = generatedImage.height * scale;
+        ctx.drawImage(generatedImage, (w - iw) / 2, (h - ih) / 2);
+        ctx.restore();
+        const shade = ctx.createLinearGradient(0, 0, 0, h);
+        shade.addColorStop(0, "#11132288");
+        shade.addColorStop(1, "#10111ddd");
+        ctx.fillStyle = shade; ctx.fillRect(0, 0, w, h);
+      }
+      const glow = ctx.createRadialGradient(w * .77, h * .19, 10, w * .77, h * .19, 300);
+      glow.addColorStop(0, "#b18bff25"); glow.addColorStop(1, "#b18bff00");
+      ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 38; i++) {
+        const x = (Math.sin(i * 91.3) * .5 + .5) * w;
+        const y = (Math.cos(i * 42.6) * .5 + .5) * h;
+        ctx.globalAlpha = .17 + .14 * Math.sin(time * 1.7 + i);
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x, y, i % 4 === 0 ? 2 : 1, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#d1c4ff"; ctx.font = "700 12px system-ui"; ctx.textAlign = "left";
+      ctx.letterSpacing = "2px";
+      ctx.fillText(`THE QUICK EXPLAINER  ·  ${String(sceneIndex + 1).padStart(2, "0")}`, 42, 62);
+      ctx.letterSpacing = "0px";
+      ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "800 42px system-ui";
+      drawWrapped(ctx, scene.headline || title, w / 2, 135, w - 84, 48, 3);
+
+      const cx = w / 2, cy = 498 + bounce;
+      ctx.fillStyle = "#0006";
+      ctx.beginPath(); ctx.ellipse(cx, cy + 112, 145, 28, 0, 0, Math.PI * 2); ctx.fill();
+      const orb = ctx.createRadialGradient(cx - 48, cy - 64, 10, cx + 12, cy + 5, 170);
+      orb.addColorStop(0, "#fff3c9"); orb.addColorStop(.25, "#ffcb62");
+      orb.addColorStop(.7, "#f18a50"); orb.addColorStop(1, "#944f9a");
+      ctx.fillStyle = orb; ctx.beginPath(); ctx.arc(cx, cy, 115, 0, Math.PI * 2); ctx.fill();
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.fillStyle = "#30243b";
+      ctx.beginPath(); ctx.ellipse(-35, -3, 9, 14, -.08, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(35, -3, 9, 14, .08, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#773952"; ctx.lineWidth = 6; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.arc(0, 22, 23, .18, Math.PI - .18); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = "#ffe68d"; ctx.font = "44px system-ui"; ctx.textAlign = "center";
+      ctx.fillText("✦", cx + 162 + Math.sin(time * 2) * 4, cy - 100);
+      ctx.fillStyle = "#d8d1e8"; ctx.font = "500 18px system-ui";
+      if ($("#captionMode").value === "scene") {
+        drawWrapped(ctx, scene.narration || "Your story comes to life here.", w / 2, 755, w - 76, 25, 4);
+      }
+      ctx.fillStyle = "#c5b6ff"; ctx.font = "600 11px system-ui"; ctx.textAlign = "right";
+      ctx.letterSpacing = "2px";
+      ctx.fillText(`${String(sceneIndex + 1).padStart(2, "0")} / ${String(scenes.length).padStart(2, "0")}`, w - 38, h - 36);
+      ctx.letterSpacing = "0px";
+    }
+
+    function animationFrame(now) {
+      if (playing) {
+        if (lastFrame) elapsed += Math.min(.1, (now - lastFrame) / 1000);
+        if (elapsed >= totalDuration) elapsed = 0;
+        lastFrame = now;
+      }
+      renderFrame(elapsed);
+      $("#scrubberFill").style.width = `${Math.min(100, elapsed / totalDuration * 100)}%`;
+      $("#timeLabel").textContent = `${formatTime(elapsed)} / ${formatTime(totalDuration)}`;
+      requestAnimationFrame(animationFrame);
+    }
+    function togglePlayback() {
+      playing = !playing;
+      lastFrame = 0;
+      $("#previewOverlay").style.opacity = playing ? "0" : "1";
+      $("#smallPlayIcon").innerHTML = playing
+        ? '<path d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z"/>'
+        : '<path d="M6 4.7a.8.8 0 0 1 1.2-.69l9 5.2a.9.9 0 0 1 0 1.56l-9 5.2a.8.8 0 0 1-1.2-.7V4.7Z"/>';
+    }
+    $("#smallPlay").addEventListener("click", togglePlayback);
+    $("#bigPlay").addEventListener("click", togglePlayback);
+    $("#resetPreview").addEventListener("click", () => { elapsed = 0; playing = false; $("#previewOverlay").style.opacity = "1"; });
+    $("#scrubber").addEventListener("click", (event) => {
+      const rect = event.currentTarget.getBoundingClientRect();
+      elapsed = Math.max(0, Math.min(totalDuration, ((event.clientX - rect.left) / rect.width) * totalDuration));
+      renderFrame(elapsed);
+    });
+    function voiceModeHasAudio() { return $("#voiceMode").value !== "none"; }
+    $("#step2").addEventListener("click", () => {
+      $(".brief-panel").scrollIntoView({ behavior: "smooth", block: "center" });
+      $("#topic").focus({ preventScroll: true });
+    });
+    $("#step3").addEventListener("click", () => {
+      $("#exportSection").scrollIntoView({ behavior: "smooth", block: "start" });
+      $("#exportButton").focus({ preventScroll: true });
+    });
+    $("#scriptEngine").addEventListener("change", (event) => {
+      save("shorts-scriptEngine", event.target.value);
+      $("#ollamaModel").hidden = event.target.value !== "ollama";
+    });
+    $("#visualMode").addEventListener("change", (event) => {
+      const choice = event.target.value;
+      $("#blenderControls").hidden = choice !== "blender";
+      $("#comfyControls").hidden = choice !== "comfy";
+      if (choice === "stock") {
+        $("#visualModeNote").textContent = "Search stock footage below; use a clip only after checking its license.";
+        document.querySelector(".asset-panel").scrollIntoView({ behavior: "smooth", block: "center" });
+      } else if (choice === "comfy") {
+        $("#visualModeNote").textContent = "Configure your local server and workflow on the API & Tools page.";
+        $("#comfyControls").hidden = false;
+        if (comfyWorkflowError) $("#comfyStatus").textContent = comfyWorkflowError;
+      } else if (choice === "blender") {
+        $("#visualModeNote").textContent = "Start with Fast draft to check your video; use Final after approving the storyboard.";
+      } else {
+        $("#visualModeNote").textContent = "The built-in animated preview can be recorded as WebM or converted to MP4.";
+      }
+    });
+    $("#visualMode").dispatchEvent(new Event("change"));
+    $("#blenderRenderButton").addEventListener("click", async () => {
+      const button = $("#blenderRenderButton"), status = $("#blenderStatus");
+      setBusy(button, true, "Rendering cinematic 3D scenes locally…");
+      try {
+        const result = await api("/api/blender/render", { title, topic: $("#topic").value.trim(), scenes, assetPaths: sceneAssetPaths, voiceFile: voiceModeHasAudio() ? voiceFileName : "", renderPreset: $("#blenderPreset").value, brand: $("#blenderBrand").value.trim(), assetPath: $("#heroModelPath").value.trim(), blenderPath: $("#blenderPath").value.trim() });
+        status.textContent = result.message; showRenderedVideo(result.video, result.message); showToast(result.message, false, result.video);
+      } catch (error) { status.textContent = error.message; showToast(error.message, true); }
+      finally { setBusy(button, false); }
+    });
+    async function searchModelLibrary() {
+      const query = $("#modelSearch").value.trim() || $("#topic").value.trim();
+      const status = $("#modelLibraryStatus"), button = $("#modelSearchButton");
+      setBusy(button, true, "Searching…");
+      $("#modelResults").replaceChildren();
+      try {
+        const response = await fetch(`/api/polyhaven/search?q=${encodeURIComponent(query)}`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Model search failed.");
+        [...(data.local || []), ...(data.results || [])].forEach((item) => {
+          const card = document.createElement("div"); card.className = "asset-item";
+          const image = document.createElement("img"); image.alt = `${item.name} 3D model`;
+          if (item.thumbnail) image.src = item.thumbnail;
+          const link = document.createElement("a"); link.href = item.url || "https://polyhaven.com/models"; link.target = "_blank"; link.rel = "noreferrer";
+          link.textContent = item.local ? `${item.name} · downloaded` : `${item.name} · Poly Haven ↗`;
+          const add = document.createElement("button"); add.type = "button"; add.className = "secondary full-button"; add.textContent = item.local ? "Use as shared model" : "Download & use";
+          add.addEventListener("click", async () => {
+            try {
+              let asset = item;
+              if (!item.local) { setBusy(add, true, "Downloading…"); asset = await api("/api/polyhaven/download", { id: item.id }); }
+              $("#heroModelPath").value = asset.path;
+              status.textContent = `${asset.name} downloaded and set as the shared Blender model.`;
+            } catch (error) { status.textContent = error.message; }
+            finally { setBusy(add, false); }
+          });
+          card.append(image, link, add); $("#modelResults").append(card);
+        });
+        status.textContent = `${data.local?.length || 0} downloaded locally · ${data.results?.length || 0} Poly Haven matches. ${data.warning || ""}`;
+      } catch (error) { status.textContent = error.message; }
+      finally { setBusy(button, false); }
+    }
+    $("#modelSearchButton").addEventListener("click", searchModelLibrary);
+    $("#modelSearch").addEventListener("keydown", (event) => { if (event.key === "Enter") searchModelLibrary(); });
+    $("#modelAgentButton").addEventListener("click", async () => {
+      const button = $("#modelAgentButton"), status = $("#modelLibraryStatus"), picks = $("#modelPicks");
+      if (!scenes.length) { status.textContent = "Create a storyboard first."; return; }
+      setBusy(button, true, "Reading storyboard & matching assets…"); picks.replaceChildren();
+      try {
+        const data = await api("/api/polyhaven/agent", { scenes, ollamaModel: $("#ollamaModel").value.trim() || "qwen3:4b" });
+        status.textContent = `${data.agent}: ${data.message}`;
+        data.picks.forEach((item) => {
+          const row = document.createElement("div"); row.className = "model-pick";
+          const copy = document.createElement("div");
+          const scene = scenes[item.sceneIndex];
+          const heading = document.createElement("strong"); heading.textContent = `Scene ${item.sceneIndex + 1}: ${scene?.headline || "Storyboard scene"} → ${item.name}`;
+          const reason = document.createElement("small"); reason.textContent = item.reason;
+          copy.append(heading, reason);
+          const add = document.createElement("button"); add.type = "button"; add.className = "secondary"; add.textContent = "Download & assign";
+          add.addEventListener("click", async () => {
+            try {
+              setBusy(add, true, "Downloading…");
+              const asset = await api("/api/polyhaven/download", { id: item.id });
+              sceneAssetPaths[item.sceneIndex] = asset.path;
+              save("shorts-sceneAssetPaths", JSON.stringify(sceneAssetPaths));
+              add.textContent = "Assigned ✓"; add.disabled = true;
+              status.textContent = `${asset.name} assigned to scene ${item.sceneIndex + 1}.`;
+            } catch (error) { status.textContent = error.message; }
+            finally { setBusy(add, false); }
+          });
+          row.append(copy, add); picks.append(row);
+        });
+        if (!data.picks.length) status.textContent += " No matching 3D prop assets found; try searching the library manually.";
+      } catch (error) { status.textContent = error.message; }
+      finally { setBusy(button, false); }
+    });
+    $("#workflowMode").addEventListener("change", (event) => {
+      const ranking = event.target.value === "ranking";
+      $("#rankingSourceField").hidden = !ranking;
+      $("#rankingRender").hidden = !ranking;
+      $("#topic").parentElement.querySelector("label").textContent = ranking ? "What should the ranking be about?" : "What is the video about?";
+      $("#topic").placeholder = ranking
+        ? "Example: Rank the funniest reactions in my video."
+        : "Example: Why do we dream? Explain it simply and make it fun.";
+    });
+    $("#voiceMode").addEventListener("change", (event) => {
+      const fileInput = $("#voiceFile");
+      fileInput.hidden = event.target.value === "none";
+      $("#voiceStatus").textContent = event.target.value === "local-tts"
+        ? "Generate a WAV/MP3 with Piper or eSpeak locally, then choose that file. Check the selected voice model's license."
+        : event.target.value === "recording" ? "Choose your recorded voice file (WAV/MP3/other browser-supported audio)." : "Voiceover is off.";
+    });
+    $("#voiceFile").addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (voiceObjectUrl) URL.revokeObjectURL(voiceObjectUrl);
+      voiceObjectUrl = ""; voiceAudio = null;
+      if (!file) { $("#voiceStatus").textContent = "No voice file selected."; return; }
+      voiceObjectUrl = URL.createObjectURL(file);
+      voiceAudio = $("#voicePreview");
+      voiceAudio.src = voiceObjectUrl;
+      voiceAudio.preload = "auto";
+      voiceAudio.hidden = false;
+      $("#voiceStatus").textContent = `Uploading locally: ${file.name}…`;
+      uploadLocalFile("/api/upload/voice", file).then((result) => {
+        voiceFileName = result.filename;
+        $("#voiceStatus").textContent = `Ready to mix: ${file.name}`;
+      }).catch((error) => { $("#voiceStatus").textContent = error.message; });
+    });
+    $("#generateLocalNarration").addEventListener("click", async () => {
+      if (!scenes.length) { showToast("Create a storyboard first.", true); return; }
+      const button = $("#generateLocalNarration");
+      setBusy(button, true, "Generating English speech on this PC…");
+      try {
+        const text = `${title}. ${scenes.map((scene) => scene.narration || "").filter(Boolean).join(" ")}`;
+        const result = await api("/api/tts", { engine: "windows", text });
+        voiceFileName = result.filename;
+        $("#voiceMode").value = "local-tts";
+        $("#voiceMode").dispatchEvent(new Event("change"));
+        voiceAudio = $("#voicePreview");
+        voiceAudio.src = result.url;
+        voiceAudio.hidden = false;
+        voiceAudio.load();
+        $("#voiceStatus").textContent = "Local narration is ready. Play it here, then render the video.";
+        showToast("Local English narration is ready to preview.");
+      } catch (error) {
+        $("#voiceStatus").textContent = error.message;
+        showToast(error.message, true);
+      } finally { setBusy(button, false); }
+    });
+    async function uploadLocalFile(path, file) {
+      const response = await fetch(path, { method: "POST", headers: { "X-File-Name": encodeURIComponent(file.name) }, body: file });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Local file upload failed.");
+      return result;
+    }
+    $("#sourceVideo").addEventListener("change", async (event) => {
+      const file = event.target.files[0];
+      sourceFileName = "";
+      if (!file) { $("#sourceStatus").textContent = "Choose a local source video."; return; }
+      $("#sourceStatus").textContent = `Saving to local outputs folder: ${file.name}…`;
+      try {
+        const result = await uploadLocalFile("/api/upload/source", file);
+        sourceFileName = result.filename;
+        $("#sourceStatus").textContent = `Local source ready: ${file.name}`;
+      } catch (error) { $("#sourceStatus").textContent = error.message; }
+    });
+    function parseMomentLines() {
+      return $("#momentNotes").value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
+        const match = line.match(/^([^|]+?)\s*[-–]\s*([^|]+?)(?:\s*\|\s*(.*))?$/);
+        if (!match) throw new Error(`Use start-end | note format: ${line}`);
+        return { start: match[1].trim(), end: match[2].trim(), note: (match[3] || "").trim() };
+      });
+    }
+    $("#rankingRenderButton").addEventListener("click", async () => {
+      const status = $("#rankingStatus"), button = $("#rankingRenderButton");
+      if (!$("#rightsConfirmed").checked) { status.textContent = "Confirm you checked the rights before rendering."; return; }
+      if (!sourceFileName) { status.textContent = "Choose a source video and wait for local upload to finish."; return; }
+      try {
+        const moments = parseMomentLines();
+        if (moments.length < 2 || moments.length > 5) throw new Error("Add 2–5 timestamp ranges.");
+        setBusy(button, true, "Rendering clips locally…"); status.textContent = "FFmpeg is cutting, ranking and encoding the video…";
+        const result = await api("/api/ranking/render", { sourceFile: sourceFileName, voiceFile: voiceFileName, moments });
+        status.textContent = result.message;
+        showRenderedVideo(result.video, result.message);
+        showToast(result.message, false, result.video);
+      } catch (error) { status.textContent = error.message; showToast(error.message, true); }
+      finally { setBusy(button, false); }
+    });
+    $("#duration").addEventListener("change", updateDuration);
+    $("#friendlyToggle").addEventListener("click", (event) => {
+      const button = event.currentTarget;
+      button.setAttribute("aria-pressed", button.getAttribute("aria-pressed") !== "true" ? "true" : "false");
+    });
+    $("#styleOptions").addEventListener("click", (event) => {
+      const chip = event.target.closest(".style-chip");
+      if (!chip) return;
+      document.querySelectorAll(".style-chip").forEach((item) => item.classList.toggle("selected", item === chip));
+      selectedStyle = chip.dataset.style;
+    });
+
+    function renderScenes() {
+      const grid = $("#sceneGrid");
+      grid.replaceChildren();
+      save("shorts-storyNarration", scenes.map((scene) => scene.narration || "").filter(Boolean).join(" "));
+      scenes.forEach((scene, index) => {
+        const card = document.createElement("article");
+        card.className = "scene-card";
+        const art = document.createElement("div");
+        art.className = "scene-art";
+        const star = document.createElement("span");
+        star.textContent = "✦";
+        art.append(star);
+        const info = document.createElement("div");
+        info.className = "scene-info";
+        const number = document.createElement("div");
+        number.className = "scene-index";
+        number.textContent = `${scene.story_role || `SCENE ${String(index + 1).padStart(2, "0")}`} · ${scene.duration || 5}s`;
+        const headline = document.createElement("div");
+        headline.className = "scene-title";
+        headline.textContent = scene.headline || scene.title || "New scene";
+        info.append(number, headline);
+        const narrationLabel = document.createElement("div");
+        narrationLabel.className = "scene-copy-label";
+        narrationLabel.textContent = "NARRATION";
+        const narration = document.createElement("p");
+        narration.className = "scene-narration";
+        narration.textContent = scene.narration || "No narration was returned for this scene.";
+        info.append(narrationLabel, narration);
+        if (scene.caption) {
+          const caption = document.createElement("p");
+          caption.className = "scene-caption";
+          caption.textContent = `On-screen caption: ${scene.caption}`;
+          info.append(caption);
+        }
+        if (scene.visual) {
+          const visual = document.createElement("p");
+          visual.className = "scene-visual";
+          visual.textContent = `Visual: ${scene.visual}`;
+          info.append(visual);
+        }
+        if (scene.object_name && $("#workflowMode").value !== "ranking") {
+          const objectLabel = document.createElement("div"); objectLabel.className = "scene-copy-label";
+          objectLabel.textContent = `3D HERO OBJECT · ${scene.object_name}`;
+          info.append(objectLabel);
+        }
+        if (scene.camera || scene.camera_move) {
+          const camera = document.createElement("p");
+          camera.className = "scene-production";
+          camera.textContent = `CAMERA · ${scene.camera || "Cinematic close-up"} — ${scene.camera_move || "slow push-in"}`;
+          info.append(camera);
+        }
+        if (scene.animation) {
+          const motion = document.createElement("p");
+          motion.className = "scene-production";
+          motion.textContent = `ANIMATION · ${scene.animation}`;
+          info.append(motion);
+        }
+        if (scene.sound_design) {
+          const sound = document.createElement("p");
+          sound.className = "scene-production";
+          sound.textContent = `SOUND · ${scene.sound_design}`;
+          info.append(sound);
+        }
+        if ($("#workflowMode").value !== "ranking") {
+        const modelBox = document.createElement("div");
+        modelBox.className = "scene-model-tool";
+        const modelHelp = document.createElement("small");
+        modelHelp.textContent = "Review the agent's object prompt, generate a still image locally with ComfyUI, then reconstruct it as a local GLB with TripoSR.";
+        let generatedImageFile = "";
+        const objectPrompt = document.createElement("textarea");
+        objectPrompt.rows = 4; objectPrompt.value = scene.object_prompt || scene.visual || scene.headline || "";
+        objectPrompt.setAttribute("aria-label", `3D object image prompt for scene ${index + 1}`);
+        objectPrompt.addEventListener("input", () => { scene.object_prompt = objectPrompt.value; });
+        const localImageButton = document.createElement("button");
+        localImageButton.type = "button"; localImageButton.className = "secondary";
+        localImageButton.textContent = "Generate object image locally (ComfyUI)";
+        const geminiButton = document.createElement("button");
+        geminiButton.type = "button"; geminiButton.className = "quiet-button";
+        geminiButton.textContent = "Use Gemini image (may cost)";
+        const imagePreview = document.createElement("img");
+        imagePreview.className = "scene-model-reference"; imagePreview.alt = `Gemini reference for scene ${index + 1}`; imagePreview.hidden = true;
+        const imageInput = document.createElement("input");
+        imageInput.type = "file"; imageInput.accept = "image/png,image/jpeg,image/webp";
+        imageInput.setAttribute("aria-label", `Choose a reference image for scene ${index + 1}`);
+        const modelButton = document.createElement("button");
+        modelButton.type = "button"; modelButton.className = "secondary";
+        modelButton.textContent = sceneAssetPaths[index] ? "3D model ready · make another" : "Create 3D model from image";
+        const modelStatus = document.createElement("small"); modelStatus.className = "scene-model-status";
+        if (sceneAssetPaths[index]) modelStatus.textContent = "A 3D model is assigned to this scene.";
+        localImageButton.addEventListener("click", async () => {
+          const server = comfyServer();
+          const checkpoint = saved("shorts-comfyCheckpoint");
+          if (!checkpoint) { modelStatus.textContent = "Start ComfyUI, then choose a checkpoint in API & Tools → Visual tools."; return; }
+          const description = objectPrompt.value.trim();
+          if (!description) { modelStatus.textContent = "Add a 3D object image prompt first."; return; }
+          try {
+            setBusy(localImageButton, true, "Queueing local image…");
+            modelStatus.textContent = "ComfyUI is generating one object image on your computer…";
+            const queued = await api("/api/comfy/image", { server, checkpoint, prompt: `${description}. Single isolated hero object, complete silhouette, centered, front three-quarter view, plain light gray background, studio lighting, no words or logos.`, profile: comfyProfile() });
+            for (let attempt = 0; attempt < 180; attempt++) {
+              await new Promise((resolve) => setTimeout(resolve, 2000));
+              const historyResponse = await fetch(`/api/comfy/history?server=${encodeURIComponent(server)}&prompt_id=${encodeURIComponent(queued.prompt_id)}`);
+              const history = await historyResponse.json();
+              if (!historyResponse.ok) throw new Error(history.error || "Could not read the ComfyUI image job.");
+              const imageFile = (history.files || []).find((file) => /\.(png|jpe?g|webp)$/i.test(file.filename));
+              if (history.done && imageFile) {
+                const params = new URLSearchParams({ server, ...imageFile });
+                const imageResponse = await fetch("/api/comfy/file?" + params.toString());
+                if (!imageResponse.ok) throw new Error("Could not retrieve the generated image from ComfyUI.");
+                const blob = await imageResponse.blob();
+                const file = new File([blob], imageFile.filename, { type: blob.type || "image/png" });
+                const upload = await uploadLocalFile("/api/upload/model-image", file);
+                generatedImageFile = upload.filename;
+                imagePreview.src = upload.url; imagePreview.hidden = false;
+                modelStatus.textContent = "Local reference image ready. Review it, then create its 3D model.";
+                break;
+              }
+              if (history.done && !imageFile) throw new Error("ComfyUI finished without an image. Check its queue and checkpoint.");
+              if (attempt === 179) throw new Error("Timed out waiting for ComfyUI. Check that its server is running.");
+            }
+          } catch (error) { modelStatus.textContent = error.message; }
+          finally { setBusy(localImageButton, false); }
+        });
+        geminiButton.addEventListener("click", async () => {
+          const apiKey = saved("shorts-geminiImageKey") || saved("shorts-geminiKey");
+          if (!apiKey) { modelStatus.textContent = "Add a Gemini API key in API & Tools first. Hosted image generation may incur charges."; return; }
+          const objectDescription = objectPrompt.value.trim().slice(0, 1200);
+          const prompt = `Create one clean 3D reconstruction reference image for this exact video scene. Subject and action: ${objectDescription}. Show the main physical object complete and centered, in a clear three-quarter front view, against a plain light neutral background with soft even studio lighting. Make the object easy to isolate for single-image 3D reconstruction. No text, labels, logos, borders, extra props, motion blur, or cropped parts.`;
+          try {
+            setBusy(geminiButton, true, "Generating image…");
+            modelStatus.textContent = "Gemini hosted image generation may use paid API quota.";
+            const image = await api("/api/image", { prompt, geminiKey: apiKey, model: saved("shorts-geminiImageModel") || "gemini-3.1-flash-image" });
+            generatedImageFile = image.filename;
+            imagePreview.src = image.url; imagePreview.hidden = false;
+            modelStatus.textContent = "Reference image ready. Create a 3D model from it, or choose another image.";
+          } catch (error) { modelStatus.textContent = error.message; }
+          finally { setBusy(geminiButton, false); }
+        });
+        modelButton.addEventListener("click", async () => {
+          const image = imageInput.files?.[0];
+          if (!image && !generatedImageFile) { modelStatus.textContent = "Generate an object image locally, use Gemini, or choose a clear object image first."; return; }
+          const pythonPath = saved("shorts-triposrPython");
+          const repoPath = saved("shorts-triposrRepo");
+          const device = saved("shorts-triposrDevice") || "cpu";
+          if (!pythonPath || !repoPath) { modelStatus.textContent = "Set up the free TripoSR tool first in API & Tools → Visual tools."; return; }
+          try {
+            let imageFile = generatedImageFile;
+            if (image) {
+              setBusy(modelButton, true, "Saving reference image…");
+              const upload = await uploadLocalFile("/api/upload/model-image", image);
+              imageFile = upload.filename;
+            }
+            setBusy(modelButton, true, device === "cpu" ? "Building 3D model on CPU…" : "Building 3D model on GPU…");
+            modelStatus.textContent = "This may take a while. The first run also downloads TripoSR model weights.";
+            const result = await api("/api/model3d/generate", { imageFile, pythonPath, repoPath, device });
+            sceneAssetPaths[index] = result.path;
+            save("shorts-sceneAssetPaths", JSON.stringify(sceneAssetPaths));
+            const download = document.createElement("a"); download.href = result.url; download.download = result.filename;
+            download.textContent = "Download GLB"; download.className = "scene-model-download";
+            modelStatus.replaceChildren(document.createTextNode(result.message + " "), download);
+            modelButton.textContent = "3D model ready · make another";
+          } catch (error) { modelStatus.textContent = error.message; }
+          finally { setBusy(modelButton, false); }
+        });
+        modelBox.append(modelHelp, objectPrompt, localImageButton, geminiButton, imagePreview, imageInput, modelButton, modelStatus);
+        info.append(modelBox);
+        }
+        card.append(art, info);
+        grid.append(card);
+      });
+      $("#sceneCount").textContent = `${scenes.length} scenes · ${scenes.some((scene) => scene.visual) ? "storyboard ready" : "starter storyboard"}`;
+      $("#step2").classList.add("done");
+      updateDuration();
+    }
+    async function createStoryboard() {
+      const topic = $("#topic").value.trim();
+      const button = $("#scriptButton");
+      $("#scriptStatus").textContent = "";
+      setBusy(button, true, $("#scriptEngine").value === "local" ? "Building a starter…" : "Writing your story…");
+      try {
+        const result = await api("/api/script", {
+          topic: topic || "A surprising everyday science question",
+          masterPrompt: $("#masterPrompt").value.trim(),
+          mode: $("#workflowMode").value,
+          moments: $("#momentNotes").value,
+          scriptEngine: $("#scriptEngine").value,
+          ollamaModel: $("#ollamaModel").value.trim(),
+          style: selectedStyle,
+          duration: $("#duration").value,
+          audience: $("#audience").value,
+          friendly: $("#friendlyToggle").getAttribute("aria-pressed") === "true",
+          geminiKey: saved("shorts-geminiKey"),
+          openaiKey: saved("shorts-openaiKey"),
+          openaiModel: saved("shorts-openaiModel") || "gpt-4o-mini"
+        });
+        scenes = result.scenes;
+        sceneAssetPaths = Array(scenes.length).fill("");
+        save("shorts-sceneAssetPaths", JSON.stringify(sceneAssetPaths));
+        title = result.title;
+        $("#scriptStatus").textContent = result.source === "Gemini" || result.source.startsWith("OpenAI")
+            ? `Written with ${result.source} · review facts before publishing`
+          : result.source.startsWith("Ollama") ? `Written locally with ${result.source} · review facts before publishing`
+          : "Local starter template · no provider required";
+        renderScenes();
+          showToast(result.source === "Gemini" ? "Your Gemini storyboard is ready." : result.source.startsWith("OpenAI") ? "Your OpenAI storyboard is ready." : result.source.startsWith("Ollama") ? "Your local AI storyboard is ready." : "Your local starter storyboard is ready.");
+      } catch (error) {
+        $("#scriptStatus").textContent = error.message;
+        showToast(error.message, true);
+      } finally {
+        setBusy(button, false);
+      }
+    }
+    $("#scriptButton").addEventListener("click", createStoryboard);
+
+    $("#downloadScript").addEventListener("click", () => {
+      const script = `${title}\n\n${scenes.map((scene, index) =>
+        `[${formatTime(scenes.slice(0, index).reduce((sum, item) => sum + Number(item.duration || 0), 0))}] ${scene.headline}\n${scene.narration}\nVisual: ${scene.visual || ""}${scene.object_prompt ? `\n3D object (${scene.object_name || "hero"}) image prompt: ${scene.object_prompt}` : ""}`
+      ).join("\n\n")}`;
+      downloadBlob(new Blob([script], { type: "text/plain;charset=utf-8" }), "shorts-script.txt");
+    });
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    async function recordVideo(convertToMp4 = false) {
+      const canvas = $("#previewCanvas");
+      if (!canvas.captureStream || !window.MediaRecorder) {
+        showToast("This browser does not support canvas recording. Try an up-to-date Chrome or Edge.", true);
+        return;
+      }
+      if (convertToMp4 && !ffmpegAvailable) {
+        showToast("FFmpeg is not installed. Use Record WebM — YouTube accepts WebM uploads.", true);
+        return;
+      }
+      const button = convertToMp4 ? $("#downloadMp4") : $("#downloadWebm");
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+        button.disabled = true;
+        button.textContent = "Finishing recording…";
+        return;
+      }
+      const stream = canvas.captureStream(30);
+      if (voiceAudio && voiceModeHasAudio()) {
+        try {
+          if (!voiceContext) {
+            voiceContext = new AudioContext();
+            voiceSource = voiceContext.createMediaElementSource(voiceAudio);
+            voiceAudio.volume = 1;
+          }
+          voiceDestination = voiceContext.createMediaStreamDestination();
+          voiceSource.disconnect();
+          voiceSource.connect(voiceDestination);
+          await voiceContext.resume();
+          voiceAudio.currentTime = 0;
+          await voiceAudio.play();
+          voiceDestination.stream.getAudioTracks().forEach((track) => stream.addTrack(track));
+        } catch (error) {
+          stream.getTracks().forEach((track) => track.stop());
+          showToast(`Voice audio could not be added: ${error.message}`, true);
+          return;
+        }
+      }
+      const mimeType = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"].find((type) => MediaRecorder.isTypeSupported(type));
+      if (!mimeType) { showToast("No supported WebM codec is available in this browser.", true); return; }
+      const chunks = [];
+      mediaRecorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 5_000_000 });
+      mediaRecorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
+      mediaRecorder.onstop = async () => {
+        const blob = new Blob(chunks, { type: mimeType });
+        button.disabled = false;
+        button.textContent = convertToMp4 ? "↓  Record MP4" : "↓  Record WebM";
+        stream.getTracks().forEach((track) => track.stop());
+        if (voiceAudio) voiceAudio.pause();
+        if (!convertToMp4) {
+          downloadBlob(blob, "shorts-studio.webm");
+          showToast("WebM recording downloaded. You can upload it to YouTube as-is.");
+          return;
+        }
+        button.disabled = true;
+        button.textContent = "Converting to MP4…";
+        try {
+          const response = await fetch("/api/convert", {
+            method: "POST",
+            headers: { "Content-Type": mimeType },
+            body: blob
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || "MP4 conversion failed.");
+          const videoResponse = await fetch(result.video);
+          if (!videoResponse.ok) throw new Error("The converted MP4 could not be downloaded.");
+          downloadBlob(await videoResponse.blob(), "shorts-studio.mp4");
+          showToast("Your MP4 is ready to upload.");
+        } catch (error) {
+          downloadBlob(blob, "shorts-studio.webm");
+          showToast(`${error.message} Downloaded the WebM instead.`, true);
+        } finally {
+          button.disabled = false;
+          button.textContent = "↓  Record MP4";
+        }
+      };
+      const wasPlaying = playing;
+      elapsed = 0;
+      playing = true;
+      lastFrame = 0;
+      button.disabled = false;
+      button.textContent = "Stop recording";
+      mediaRecorder.start(500);
+      setTimeout(() => {
+        if (mediaRecorder && mediaRecorder.state === "recording") mediaRecorder.stop();
+        playing = wasPlaying;
+      }, totalDuration * 1000);
+      mediaRecorder.onstart = () => showToast(`Recording ${totalDuration} seconds of animation…`);
+    }
+    $("#downloadWebm").addEventListener("click", () => recordVideo(false));
+    $("#downloadMp4").addEventListener("click", () => recordVideo(true));
+
+    async function exportVideo() {
+      const button = $("#exportButton");
+      setBusy(button, true, "Preparing your video…");
+      $("#step3").classList.add("active");
+      try {
+        const result = await api("/api/hyperframes", { title, scenes });
+          $("#exportStatus").textContent = result.message;
+        if (result.rendered && result.video) { showRenderedVideo(result.video, result.message); showToast("Your MP4 is ready to preview.", false, result.video); }
+        else showToast(result.message, false, result.project);
+      } catch (error) {
+        showToast(error.message, true);
+        $("#exportStatus").textContent = error.message;
+      } finally {
+        setBusy(button, false);
+        $("#step3").classList.remove("active");
+      }
+    }
+    $("#exportButton").addEventListener("click", exportVideo);
+
+    async function searchStock() {
+      const source = $("#stockSource").value;
+      const query = $("#stockQuery").value.trim() || scenes[currentScene(elapsed)]?.search_query || $("#topic").value.trim();
+      const key = saved(source === "pexels" ? "shorts-pexelsKey" : "shorts-pixabayKey");
+      const button = $("#stockButton");
+      $("#stockStatus").textContent = "";
+      setBusy(button, true, "Searching…");
+      try {
+        const data = await api("/api/stock", { source, query, apiKey: key });
+        const results = $("#stockResults");
+        results.replaceChildren();
+        data.results.forEach((item) => {
+          const card = document.createElement("div"); card.className = "asset-item";
+          const image = document.createElement("img"); image.alt = `${data.source} clip thumbnail`;
+          if (item.image) image.src = item.image;
+          const link = document.createElement("a"); link.href = item.url || item.download; link.target = "_blank"; link.rel = "noreferrer";
+          link.textContent = `${item.author} · ${item.duration || "clip"}s ↗`;
+          card.append(image, link); results.append(card);
+        });
+        $("#stockStatus").textContent = data.results.length ? `${data.results.length} clips found. Open a clip to download it and check its license.` : "No clips found. Try a broader search phrase.";
+      } catch (error) {
+        $("#stockStatus").textContent = error.message;
+        showToast(error.message, true);
+      } finally { setBusy(button, false); }
+    }
+    $("#stockButton").addEventListener("click", searchStock);
+
+    async function generateImage() {
+      const prompt = $("#imagePrompt").value.trim() || `A charming 3D cartoon character explaining ${$("#topic").value.trim() || "a fun science fact"}, vertical composition`;
+      const button = $("#imageButton");
+      $("#imageStatus").textContent = "";
+      setBusy(button, true, "Creating…");
+      try {
+        const result = await api("/api/image", { prompt, geminiKey: saved("shorts-geminiImageKey") || saved("shorts-geminiKey"), model: saved("shorts-geminiImageModel") || "gemini-3.1-flash-image" });
+        generatedImage = new Image();
+        generatedImage.onload = () => renderFrame(elapsed);
+        generatedImage.src = result.url;
+        const card = document.createElement("div"); card.className = "asset-item";
+        const image = document.createElement("img"); image.src = result.url; image.alt = "Generated storyboard keyframe";
+        const link = document.createElement("a"); link.href = result.url; link.download = result.filename; link.textContent = "Generated keyframe ↗";
+        card.append(image, link); $("#imageResults").replaceChildren(card);
+        $("#imageStatus").textContent = "Keyframe ready · now included in your preview.";
+        showToast("Gemini image saved in the local outputs folder.");
+      } catch (error) {
+        $("#imageStatus").textContent = error.message;
+        showToast(error.message, true);
+      } finally { setBusy(button, false); }
+    }
+    $("#imageButton").addEventListener("click", generateImage);
+
+    async function generateComfyVideo() {
+      const button = $("#comfyGenerate");
+      const scene = scenes[currentScene(elapsed)] || scenes[0];
+      const prompt = scene?.visual || `${selectedStyle} animation about ${$("#topic").value.trim() || title}`;
+      if (!comfyWorkflow) { showToast('Choose an API-format ComfyUI workflow with a "{{PROMPT}}" placeholder.', true); return; }
+      setBusy(button, true, "Queueing local model…");
+      $("#comfyStatus").textContent = "";
+      try {
+        const { prompt_id, adjusted } = await api("/api/comfy/queue", {
+          server: comfyServer(), workflow: comfyWorkflow, prompt, profile: comfyProfile()
+        });
+        $("#comfyStatus").textContent = `Queued with ${comfyProfile() === "low" ? "Low VRAM" : "workflow"} settings (${adjusted || 0} common node values adjusted). Waiting for the local model…`;
+        let attempts = 0;
+        const poll = async () => {
+          attempts++;
+          const url = `/api/comfy/history?server=${encodeURIComponent(comfyServer())}&prompt_id=${encodeURIComponent(prompt_id)}`;
+          const response = await fetch(url);
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Could not read ComfyUI job status.");
+          if (data.done && data.files.length) {
+            const file = data.files.find((item) => /\.(mp4|webm|mov|gif)$/i.test(item.filename)) || data.files[0];
+            const params = new URLSearchParams({ server: comfyServer(), ...file });
+            $("#comfyResult").innerHTML = "";
+            const link = document.createElement("a");
+            link.href = "/api/comfy/file?" + params.toString();
+            link.textContent = "Open generated clip ↗";
+            link.target = "_blank"; link.rel = "noreferrer";
+            $("#comfyResult").append(link);
+            $("#comfyStatus").textContent = "Local generation complete.";
+            showToast("Your ComfyUI video is ready.");
+            return;
+          }
+          if (attempts >= 180) throw new Error("Timed out waiting for ComfyUI. Check its local queue.");
+          setTimeout(() => poll().catch(showPollError), 3000);
+        };
+        const showPollError = (error) => { $("#comfyStatus").textContent = error.message; showToast(error.message, true); setBusy(button, false); };
+        await poll();
+      } catch (error) {
+        $("#comfyStatus").textContent = error.message;
+        showToast(error.message, true);
+        setBusy(button, false);
+        return;
+      }
+      setBusy(button, false);
+    }
+    $("#comfyGenerate").addEventListener("click", generateComfyVideo);
+
+    async function loadLocalStatus() {
+      try {
+        const response = await fetch("/api/status");
+        if (!response.ok) throw new Error(`Local tool check failed (${response.status}).`);
+        const status = await response.json();
+        ffmpegAvailable = Boolean(status.ffmpeg);
+        $("#downloadMp4").disabled = !ffmpegAvailable;
+        $("#exportStatus").textContent = status.ffmpeg
+          ? "FFmpeg detected · MP4 recording is available."
+          : "FFmpeg is optional · WebM recording and HTML export are available.";
+      } catch (error) {
+        ffmpegAvailable = false;
+        $("#downloadMp4").disabled = true;
+        $("#exportStatus").textContent = `Local tools could not be checked: ${error.message}`;
+      }
+    }
+
+    renderScenes();
+    updateDuration();
+    loadLocalStatus();
+    requestAnimationFrame(animationFrame);
+  </script>
+</body>
+</html>

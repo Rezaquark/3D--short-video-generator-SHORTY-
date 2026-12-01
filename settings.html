@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0d13">
+  <title>API &amp; Tools — Shorts Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand settings-brand" href="/" aria-label="Shorts Studio home">
+        <span class="brand-mark" aria-hidden="true">▶</span>
+        Shorts Studio <span> / API &amp; Tools</span>
+      </a>
+      <div class="top-right">
+        <div class="local-tag"><span class="dot"></span> Settings stay in this browser</div>
+        <a class="top-button" href="/">Back to studio</a>
+      </div>
+    </header>
+
+    <main class="settings-layout">
+      <div class="breadcrumb">WORKSPACE&nbsp;&nbsp; / &nbsp;&nbsp;<b>API &amp; TOOLS</b></div>
+      <div class="heading-row settings-heading">
+        <div>
+          <h1>Set up your workspace.</h1>
+          <p class="subtitle">Start with scripts and voice. Add visual tools only if you need them.</p>
+        </div>
+      </div>
+
+      <nav class="settings-nav" aria-label="Settings categories">
+        <a href="#aiSection">1. Script &amp; AI</a>
+        <a href="#voiceSection">2. Voice</a>
+        <a href="#visualSection">3. Visual tools</a>
+        <a href="#extraSection">4. Extra libraries</a>
+      </nav>
+
+      <section class="panel settings-card" id="aiSection" aria-labelledby="aiHeading">
+        <div class="panel-title"><div><span class="section-kicker">1 · SCRIPT &amp; STORYBOARD</span><h2 id="aiHeading">Choose who writes your script</h2></div><span class="eyebrow">START HERE</span></div>
+        <div class="settings-grid">
+          <div class="field">
+            <label class="field-label" for="scriptEngine">Provider used in the studio</label>
+            <select id="scriptEngine">
+              <option value="local">Local starter template · no key required</option>
+              <option value="ollama">Ollama · local AI</option>
+              <option value="gemini">Google Gemini API</option>
+              <option value="openai">OpenAI API</option>
+            </select>
+          </div>
+          <div class="field provider-specific" id="ollamaSettings" hidden>
+            <label class="field-label" for="ollamaModel">Ollama model</label>
+            <input id="ollamaModel" type="text" autocomplete="off" placeholder="qwen3:4b">
+            <small class="option-note">Ollama must be running locally at 127.0.0.1:11434.</small>
+          </div>
+          <div class="field provider-specific" id="geminiSettings" hidden>
+            <label class="field-label" for="geminiKey">Gemini API key</label>
+            <input id="geminiKey" type="password" autocomplete="new-password" placeholder="Paste your Gemini API key">
+            <small class="option-note">Used for Gemini storyboard writing. Scene image generation has its own optional setting below.</small>
+          </div>
+          <div class="field provider-specific" id="openaiSettings" hidden>
+            <label class="field-label" for="openaiKey">OpenAI API key</label>
+            <input id="openaiKey" type="password" autocomplete="new-password" placeholder="Paste your OpenAI API key">
+            <label class="field-label settings-sub-label" for="openaiModel">OpenAI model</label>
+            <input id="openaiModel" type="text" autocomplete="off" placeholder="gpt-4o-mini">
+          </div>
+        </div>
+        <p class="settings-note">The built-in writer and Ollama work without an API key. Cloud providers need their own key.</p>
+        <button type="button" class="primary" id="saveSettings">Save script settings</button>
+        <div class="progress-note" id="settingsStatus" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="panel settings-card" id="extraSection" aria-labelledby="stockHeading">
+        <div class="panel-title"><div><span class="section-kicker">4 · EXTRA LIBRARIES</span><h2 id="stockHeading">Search stock footage (optional)</h2></div><span class="eyebrow">OPTIONAL</span></div>
+        <div class="settings-grid">
+          <div class="field">
+            <label class="field-label" for="pexelsKey">Pexels API key</label>
+            <input id="pexelsKey" type="password" autocomplete="new-password" placeholder="Paste your Pexels API key">
+          </div>
+          <div class="field">
+            <label class="field-label" for="pixabayKey">Pixabay API key</label>
+            <input id="pixabayKey" type="password" autocomplete="new-password" placeholder="Paste your Pixabay API key">
+          </div>
+        </div>
+        <p class="settings-note">Create keys on the providers' websites. Results include creator and license links for review.</p>
+        <button type="button" class="secondary" id="saveStockKeys">Save stock keys</button>
+        <div class="progress-note" id="stockSettingsStatus" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="panel settings-card" id="visualSection" aria-labelledby="comfyHeading">
+        <div class="panel-title"><div><span class="section-kicker">3 · LOCAL VISUAL TOOLS</span><h2 id="comfyHeading">Create images and 3D models</h2></div><span class="eyebrow">NO API KEY</span></div>
+        <div class="model-library-heading"><strong>Script → image → 3D model</strong><span>ComfyUI + TripoSR · local</span></div>
+        <div class="settings-grid">
+          <div class="field">
+            <label class="field-label" for="geminiImageKey">Gemini image API key (optional)</label>
+            <input id="geminiImageKey" type="password" autocomplete="new-password" placeholder="Paste Gemini API key for reference images">
+            <small class="option-note">Gemini image generation may require billing and can incur charges.</small>
+          </div>
+          <div class="field">
+            <label class="field-label" for="geminiImageModel">Gemini image model</label>
+            <select id="geminiImageModel"><option value="gemini-3.1-flash-image">Gemini 3.1 Flash Image · faster</option><option value="gemini-3-pro-image">Gemini 3 Pro Image · higher quality</option></select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="triposrRepo">TripoSR project folder</label>
+            <input id="triposrRepo" type="text" placeholder="H:\Apps\TripoSR">
+            <small class="option-note">The folder containing run.py.</small>
+          </div>
+          <div class="field">
+            <label class="field-label" for="triposrPython">TripoSR Python app</label>
+            <input id="triposrPython" type="text" placeholder="H:\Apps\TripoSR\venv\Scripts\python.exe">
+          </div>
+          <div class="field">
+            <label class="field-label" for="triposrDevice">How should it run?</label>
+            <select id="triposrDevice"><option value="cpu">CPU · safest for the 4 GB GPU</option><option value="cuda:0">NVIDIA GPU · faster, may run out of memory</option></select>
+            <small class="option-note">CPU is the recommended starting option on your GTX 1050 Ti.</small>
+          </div>
+        </div>
+        <div class="comfy-launch-note">
+          <strong>Set up TripoSR once</strong>
+          <p>Install Python and Git, then clone <a href="https://github.com/VAST-AI-Research/TripoSR" target="_blank" rel="noreferrer">the free TripoSR project</a> into H:\Apps\TripoSR, create its virtual environment, and install its Python requirements. On first use, the model weights download automatically. No API key is needed.</p>
+          <p>The image determines object shape and color. The storyboard supplies the shot text and Blender animation; TripoSR does not rig characters, and it estimates unseen sides.</p>
+        </div>
+        <div class="action-row settings-actions">
+          <button type="button" class="secondary" id="saveTripo">Save image and 3D settings</button>
+          <span class="progress-note" id="tripoStatus" role="status" aria-live="polite"></span>
+        </div>
+        <hr class="section-divider">
+        <div class="settings-grid">
+          <div class="field">
+            <label class="field-label" for="comfyServer">ComfyUI server address</label>
+            <input id="comfyServer" type="text" autocomplete="url" placeholder="http://127.0.0.1:8188">
+            <small class="option-note">The local app only connects to localhost or 127.0.0.1.</small>
+          </div>
+          <div class="field">
+            <label class="field-label" for="comfyProfile">Default memory profile</label>
+            <select id="comfyProfile"><option value="low">Low VRAM · GTX 1050 Ti</option><option value="workflow">Keep imported workflow settings</option></select>
+            <small class="option-note">Low VRAM reduces image size, steps, and batch size in common workflows.</small>
+          </div>
+          <div class="field">
+            <label class="field-label" for="comfyCheckpoint">Local image model checkpoint</label>
+            <select id="comfyCheckpoint"><option value="">Connect ComfyUI and refresh model list</option></select>
+            <small class="option-note">Place a compatible SD 1.5 checkpoint in H:\Apps\ComfyUI\ComfyUI_windows_portable\ComfyUI\models\checkpoints, then refresh. Uses 512 × 512.</small>
+          </div>
+          <div class="field">
+            <label class="field-label">Find local models</label>
+            <button type="button" class="quiet-button" id="refreshCheckpoints">Refresh ComfyUI models</button>
+          </div>
+          <div class="field">
+            <label class="field-label" for="workflowFile">API-format workflow JSON</label>
+            <input id="workflowFile" type="file" accept=".json,application/json">
+            <small class="option-note">Optional: load a custom API workflow for the separate ComfyUI video button. The built-in local image generator needs no workflow JSON.</small>
+          </div>
+        </div>
+        <div class="comfy-launch-note">
+          <strong>To start ComfyUI in low-memory mode</strong>
+          <p>Stop ComfyUI first, open a terminal in its install folder, then run:</p>
+          <code>python main.py --lowvram --use-split-cross-attention</code>
+          <p>For the Windows portable install, add those flags to the NVIDIA launch file, then restart ComfyUI. If memory errors continue, add <code>--cpu-vae</code>; this is slower.</p>
+        </div>
+        <div class="action-row settings-actions">
+          <button type="button" class="secondary" id="saveComfy">Save ComfyUI settings</button>
+          <button type="button" class="quiet-button" id="comfyCheck">Test connection</button>
+        </div>
+        <div class="progress-note" id="comfyStatus" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="panel settings-card" aria-labelledby="toolsHeading">
+        <div class="panel-title"><div><span class="section-kicker">CHECK YOUR COMPUTER</span><h2 id="toolsHeading">Installed video tools</h2></div><span class="eyebrow">STATUS</span></div>
+        <p class="settings-note">These tools help export video. Basic preview and script options work without them.</p>
+        <div class="tool-status-grid" id="toolStatus" aria-live="polite">
+          <div class="tool-status"><b>Checking…</b><span>FFmpeg</span></div>
+          <div class="tool-status"><b>Checking…</b><span>HyperFrames</span></div>
+          <div class="tool-status"><b>Checking…</b><span>Node.js</span></div>
+        </div>
+      </section>
+
+      <section class="panel settings-card" id="voiceSection" aria-labelledby="ttsHeading">
+        <div class="panel-title"><div><span class="section-kicker">2 · VOICEOVER</span><h2 id="ttsHeading">Create a spoken voice track</h2></div><span class="eyebrow">OPTIONAL</span></div>
+        <p class="settings-note">Create a voice file here, then choose it in the studio’s narration settings.</p>
+        <div class="settings-grid">
+          <div class="field">
+            <label class="field-label" for="ttsEngine">Local speech engine</label>
+            <select id="ttsEngine">
+              <option value="windows">Windows Speech</option>
+              <option value="piper">Piper</option>
+              <option value="espeak">eSpeak NG</option>
+            </select>
+          </div>
+          <div class="field" id="piperModelField" hidden>
+            <label class="field-label" for="piperModel">Piper model file (.onnx)</label>
+            <input id="piperModel" type="text" placeholder="Full path to your Piper .onnx voice model">
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="ttsText">Narration text</label>
+          <textarea id="ttsText" maxlength="12000" placeholder="Paste the storyboard narration here."></textarea>
+        </div>
+        <div class="action-row settings-actions">
+          <button type="button" class="secondary" id="fillTts">Use latest storyboard narration</button>
+          <button type="button" class="primary" id="generateTts">Generate WAV</button>
+        </div>
+        <div class="progress-note" id="ttsStatus" role="status" aria-live="polite"></div>
+        <div id="ttsResult"></div>
+      </section>
+      <p class="footnote">Provider keys remain in browser storage, not in project files. <a href="/">Return to the studio</a>.</p>
+    </main>
+  </div>
+
+  <script>
+    const $ = (selector) => document.querySelector(selector);
+    const keys = {
+      scriptEngine: "shorts-scriptEngine",
+      ollamaModel: "shorts-ollamaModel",
+      geminiKey: "shorts-geminiKey",
+      openaiKey: "shorts-openaiKey",
+      openaiModel: "shorts-openaiModel",
+      pexelsKey: "shorts-pexelsKey",
+      pixabayKey: "shorts-pixabayKey",
+      comfyServer: "shorts-comfyServer",
+      comfyProfile: "shorts-comfyProfile",
+      comfyCheckpoint: "shorts-comfyCheckpoint",
+      comfyWorkflow: "shorts-comfyWorkflow",
+      piperModel: "shorts-piperModel"
+    };
+
+    function read(key, fallback = "") {
+      try { return localStorage.getItem(key) || fallback; }
+      catch { return fallback; }
+    }
+
+    function write(key, value) {
+      try {
+        localStorage.setItem(key, value);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function setStatus(selector, message, isError = false) {
+      const element = $(selector);
+      element.textContent = message;
+      element.classList.toggle("error-text", isError);
+    }
+
+    function populateSettings() {
+      Object.entries(keys).forEach(([id, key]) => {
+        const element = $("#" + id);
+        if (element && id !== "comfyWorkflow") element.value = read(key);
+      });
+      $("#comfyServer").value = read(keys.comfyServer, "http://127.0.0.1:8188");
+      $("#comfyProfile").value = read(keys.comfyProfile, "low");
+      $("#comfyCheckpoint").value = read(keys.comfyCheckpoint);
+      $("#triposrRepo").value = read("shorts-triposrRepo", "H:\\Apps\\TripoSR");
+      $("#triposrPython").value = read("shorts-triposrPython", "H:\\Apps\\TripoSR\\venv\\Scripts\\python.exe");
+      $("#triposrDevice").value = read("shorts-triposrDevice", "cpu");
+      $("#geminiImageKey").value = read("shorts-geminiImageKey");
+      $("#geminiImageModel").value = read("shorts-geminiImageModel", "gemini-3.1-flash-image");
+      $("#openaiModel").value ||= "gpt-4o-mini";
+      $("#ollamaModel").value ||= "qwen3:4b";
+      updateProviderFields();
+      updateTtsFields();
+      const narration = read("shorts-storyNarration");
+      if (narration) $("#ttsText").value = narration;
+    }
+
+    function updateProviderFields() {
+      const provider = $("#scriptEngine").value;
+      $("#ollamaSettings").hidden = provider !== "ollama";
+      $("#geminiSettings").hidden = provider !== "gemini";
+      $("#openaiSettings").hidden = provider !== "openai";
+    }
+
+    function updateTtsFields() {
+      $("#piperModelField").hidden = $("#ttsEngine").value !== "piper";
+    }
+
+    function saveFields(ids, statusSelector, message) {
+      const failed = ids.some((id) => !write(keys[id], $("#" + id).value.trim()));
+      setStatus(statusSelector, failed
+        ? "Browser storage is unavailable or full. Settings could not all be saved."
+        : message, failed);
+    }
+
+    $("#scriptEngine").addEventListener("change", updateProviderFields);
+    $("#ttsEngine").addEventListener("change", updateTtsFields);
+    $("#saveSettings").addEventListener("click", () => {
+      saveFields(["scriptEngine", "ollamaModel", "geminiKey", "openaiKey", "openaiModel"],
+        "#settingsStatus", "AI provider settings saved in this browser.");
+    });
+    $("#saveStockKeys").addEventListener("click", () => {
+      saveFields(["pexelsKey", "pixabayKey"], "#stockSettingsStatus", "Stock footage keys saved in this browser.");
+    });
+    $("#saveTripo").addEventListener("click", () => {
+      const values = [$("#triposrRepo").value.trim(), $("#triposrPython").value.trim(), $("#triposrDevice").value,
+        $("#geminiImageKey").value.trim(), $("#geminiImageModel").value];
+      const imageSaved = write("shorts-geminiImageKey", values[3]) && write("shorts-geminiImageModel", values[4]);
+      const tripoReady = Boolean(values[0] && values[1]);
+      const tripoSaved = !tripoReady || (write("shorts-triposrRepo", values[0]) &&
+        write("shorts-triposrPython", values[1]) && write("shorts-triposrDevice", values[2]));
+      const savedAll = imageSaved && tripoSaved;
+      const message = !savedAll ? "Browser storage is unavailable; settings could not all be saved."
+        : tripoReady ? "Gemini image and TripoSR settings saved."
+          : "Gemini image settings saved. Add TripoSR paths when ready to create 3D models.";
+      setStatus("#tripoStatus", message, !savedAll);
+    });
+
+    let workflowLoaded = Boolean(read(keys.comfyWorkflow));
+    $("#workflowFile").addEventListener("change", async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          throw new Error("Expected an API-format workflow JSON object.");
+        }
+        if (!JSON.stringify(parsed).includes("{{PROMPT}}")) {
+          throw new Error('Workflow needs the exact "{{PROMPT}}" placeholder.');
+        }
+        const serialized = JSON.stringify(parsed);
+        if (!write(keys.comfyWorkflow, serialized)) {
+          throw new Error("Could not save this workflow in browser storage; it may be too large.");
+        }
+        workflowLoaded = true;
+        setStatus("#comfyStatus", `Workflow loaded and saved: ${file.name}`);
+      } catch (error) {
+        workflowLoaded = false;
+        setStatus("#comfyStatus", error.message, true);
+      }
+    });
+
+    $("#saveComfy").addEventListener("click", () => {
+      const server = $("#comfyServer").value.trim() || "http://127.0.0.1:8188";
+      if (!write(keys.comfyServer, server)) {
+        setStatus("#comfyStatus", "Could not save the ComfyUI server address in browser storage.", true);
+        return;
+      }
+      write(keys.comfyProfile, $("#comfyProfile").value);
+      if (!write(keys.comfyCheckpoint, $("#comfyCheckpoint").value)) {
+        setStatus("#comfyStatus", "Could not save the selected checkpoint in browser storage.", true);
+        return;
+      }
+      setStatus("#comfyStatus", workflowLoaded
+        ? "ComfyUI address, image checkpoint, and optional workflow saved."
+        : "ComfyUI address and image checkpoint saved. A custom workflow is optional.");
+    });
+
+    $("#refreshCheckpoints").addEventListener("click", async () => {
+      const server = $("#comfyServer").value.trim() || "http://127.0.0.1:8188";
+      setStatus("#comfyStatus", "Reading installed local image models…");
+      try {
+        const response = await fetch("/api/comfy/checkpoints?server=" + encodeURIComponent(server));
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not read ComfyUI model list.");
+        const previous = $("#comfyCheckpoint").value || read(keys.comfyCheckpoint);
+        const checkpoints = data.checkpoints || [];
+        $("#comfyCheckpoint").replaceChildren();
+        checkpoints.forEach((name) => {
+          const option = document.createElement("option"); option.value = name; option.textContent = name;
+          $("#comfyCheckpoint").append(option);
+        });
+        if (!checkpoints.length) {
+          const option = document.createElement("option"); option.value = ""; option.textContent = "No checkpoints found";
+          $("#comfyCheckpoint").append(option);
+          throw new Error("No model checkpoint found. Add an SD 1.5 checkpoint to ComfyUI/models/checkpoints, restart ComfyUI, then refresh.");
+        }
+        $("#comfyCheckpoint").value = checkpoints.includes(previous) ? previous : checkpoints[0];
+        setStatus("#comfyStatus", `${checkpoints.length} local checkpoint(s) found. Choose one and save ComfyUI settings.`);
+      } catch (error) { setStatus("#comfyStatus", error.message, true); }
+    });
+
+    $("#comfyCheck").addEventListener("click", async () => {
+      const server = $("#comfyServer").value.trim() || "http://127.0.0.1:8188";
+      setStatus("#comfyStatus", "Checking local ComfyUI…");
+      try {
+        const response = await fetch("/api/comfy/status?server=" + encodeURIComponent(server));
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "ComfyUI is not responding.");
+        setStatus("#comfyStatus", "Connected · ComfyUI is ready.");
+      } catch (error) {
+        setStatus("#comfyStatus", error.message, true);
+      }
+    });
+
+    function renderToolStatus(tools) {
+      const entries = [
+        ["FFmpeg", Boolean(tools.ffmpeg), "Enables MP4 conversion and ranking renders"],
+        ["HyperFrames", Boolean(tools.hyperframes), "Enables command-line MP4 rendering"],
+        ["Node.js", Boolean(tools.node), "Required by HyperFrames"]
+      ];
+      const container = $("#toolStatus");
+      container.replaceChildren();
+      entries.forEach(([name, available, description]) => {
+        const card = document.createElement("div");
+        card.className = "tool-status";
+        const state = document.createElement("b");
+        state.textContent = available ? "Available" : "Not detected";
+        state.classList.toggle("ready-text", available);
+        const label = document.createElement("span");
+        label.textContent = name;
+        const note = document.createElement("small");
+        note.textContent = description;
+        card.append(state, label, note);
+        container.append(card);
+      });
+    }
+
+    async function loadToolStatus() {
+      try {
+        const response = await fetch("/api/status");
+        const status = await response.json();
+        if (!response.ok) throw new Error(status.error || `Tool check failed (${response.status}).`);
+        renderToolStatus(status);
+      } catch (error) {
+        $("#toolStatus").textContent = `Local tools could not be checked: ${error.message}`;
+      }
+    }
+
+    $("#fillTts").addEventListener("click", () => {
+      const narration = read("shorts-storyNarration");
+      if (!narration) {
+        setStatus("#ttsStatus", "No saved storyboard narration yet. Create a storyboard in the studio first.", true);
+        return;
+      }
+      $("#ttsText").value = narration;
+      setStatus("#ttsStatus", "Narration copied from the latest storyboard.");
+    });
+
+    $("#generateTts").addEventListener("click", async (event) => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      setStatus("#ttsStatus", "Generating speech locally…");
+      $("#ttsResult").replaceChildren();
+      try {
+        const response = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            engine: $("#ttsEngine").value,
+            model: $("#piperModel").value.trim(),
+            text: $("#ttsText").value
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || `TTS request failed (${response.status}).`);
+        const link = document.createElement("a");
+        link.className = "secondary settings-download";
+        link.href = result.url;
+        link.download = result.filename;
+        link.textContent = "Download generated WAV";
+        $("#ttsResult").append(link);
+        setStatus("#ttsStatus", "WAV created locally. Download it, then select it in the studio's Voiceover field.");
+      } catch (error) {
+        setStatus("#ttsStatus", error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    populateSettings();
+    loadToolStatus();
+  </script>
+</body>
+</html>
