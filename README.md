@@ -9,7 +9,7 @@ New here? Follow the [local setup and usage guide](GETTING_STARTED.md).
 Requires Python 3.9 or newer. No Python packages are needed.
 
 ```powershell
-python main.py
+python shorty.py
 ```
 
 Open [http://127.0.0.1:8765](http://127.0.0.1:8765). Press `Ctrl+C` in the terminal to stop the server. The app binds to localhost by default; set `SHORTS_PORT` to choose another port.

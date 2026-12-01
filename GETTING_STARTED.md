@@ -18,23 +18,23 @@ git clone https://github.com/OWNER/REPOSITORY.git
 cd REPOSITORY
 ```
 
-Alternatively, choose **Code → Download ZIP** on GitHub, extract the archive, and open a terminal in the extracted project folder. That folder should contain `main.py` and `index.html`.
+Alternatively, choose **Code → Download ZIP** on GitHub, extract the archive, and open a terminal in the extracted project folder. That folder should contain `shorty.py` and `index.html`.
 
 ## 2. Start the local server
 
 In the project folder, run:
 
 ```powershell
-python main.py
+python shorty.py
 ```
 
 If `python` is not recognized on Windows, try:
 
 ```powershell
-py main.py
+py shorty.py
 ```
 
-On macOS or Linux, try `python3 main.py` if `python` is not recognized. The app prints its local address when the server starts.
+On macOS or Linux, try `python3 shorty.py` if `python` is not recognized. The app prints its local address when the server starts.
 
 Open [http://127.0.0.1:8765](http://127.0.0.1:8765) in your browser. Keep the terminal open while using the app. To stop the server, return to that terminal and press **Ctrl+C**.
 
@@ -42,7 +42,7 @@ The server binds to `127.0.0.1`, which makes it accessible from your computer, n
 
 ```powershell
 $env:SHORTS_PORT = "8080"
-python main.py
+python shorty.py
 ```
 
 Then open `http://127.0.0.1:8080`.
@@ -140,7 +140,7 @@ Restart Shorts Studio after installation. **Create editable HTML** saves the edi
 ## Troubleshooting
 
 - **The browser cannot connect:** Confirm the terminal is still running the server and open the exact address printed there. This project defaults to port 8765. If Windows denies that port, set `SHORTS_PORT` to a different available port and restart.
-- **`python` is not recognized:** Try `py main.py` on Windows or `python3 main.py` on macOS/Linux. Install Python if none of those commands works.
+- **`python` is not recognized:** Try `py shorty.py` on Windows or `python3 shorty.py` on macOS/Linux. Install Python if none of those commands works.
 - **A generated video will not play in the preview:** The local ComfyUI workflow may save an image or an unsupported video format rather than an MP4/WebM. Check the workflow's output node and ComfyUI queue.
 - **A provider request fails:** Check the API key, account/model access, network connection, provider quota, and current provider terms. The local starter storyboard and browser WebM recorder do not use those providers.
 - **MP4 export is unavailable:** Install FFmpeg and restart the local app, or use the downloaded WebM for browser exports. Blender and ranking MP4 renders require FFmpeg.
